@@ -17,8 +17,19 @@ jobs:
           SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
           yes | $SDKM --licenses > /dev/null 2>&1
           $SDKM "platforms;android-30" "build-tools;30.0.1" > sdk.log 2>&1
+          cat > init.gradle <<'EOF'
+          allprojects {
+            repositories {
+              maven { url 'https://maven.aliyun.com/repository/jcenter' }
+              maven { url 'https://maven.aliyun.com/repository/public' }
+              maven { url 'https://maven.aliyun.com/repository/google' }
+              mavenCentral()
+              maven { url 'https://jitpack.io' }
+            }
+          }
+          EOF
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace > build.log 2>&1
+          ./gradlew assembleDebug --no-daemon --stacktrace -I init.gradle > build.log 2>&1
           code=$?
           if [ $code -ne 0 ]; then
             msg=$( (grep -n -m 12 -E "error:|FAILED|What went wrong|Could not|not found" build.log; tail -n 15 build.log) | tr '\n' '|' | head -c 1500)
