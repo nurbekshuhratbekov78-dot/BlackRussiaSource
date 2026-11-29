@@ -17,6 +17,7 @@ jobs:
           SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
           yes | $SDKM --licenses > /dev/null 2>&1
           $SDKM "platforms;android-30" "build-tools;30.0.1" > sdk.log 2>&1
+          sed -i "s#colorpickerpreference:2.0.4#colorpickerpreference:2.0.4@aar#" app/build.gradle
           cat > init.gradle <<'EOF'
           allprojects {
             repositories {
