@@ -14,10 +14,11 @@ jobs:
         run: |
           set +e
           rm -f local.properties
+          rm -rf app/build app/release app/debug .gradle
           SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
           yes | $SDKM --licenses > /dev/null 2>&1
           $SDKM "platforms;android-30" "build-tools;30.0.1" > sdk.log 2>&1
-          sed -i "s#com.github.skydoves:colorpickerpreference:2.0.4#com.github.skydoves:colorpickerview:2.3.0#" app/build.gradle
+          sed -i "s#com.github.skydoves:colorpickerpreference:2.0.4#com.github.skydoves:colorpickerview:2.2.4#" app/build.gradle
           cat > init.gradle <<'EOF'
           allprojects {
             repositories {
@@ -33,7 +34,7 @@ jobs:
           ./gradlew assembleDebug --no-daemon --stacktrace -I init.gradle > build.log 2>&1
           code=$?
           if [ $code -ne 0 ]; then
-            msg=$( (grep -n -m 12 -E "error:|FAILED|What went wrong|Could not|not found" build.log; tail -n 15 build.log) | tr '\n' '|' | head -c 1500)
+            msg=$( (grep -m1 -A6 "What went wrong" build.log) | tr '\n' '|' | head -c 1400)
             echo "::error::$msg"
             exit 1
           fi
